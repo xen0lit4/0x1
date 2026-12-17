@@ -242,7 +242,8 @@
     @media (pointer: fine) { .overlay-close { cursor: none; } }
     .overlay-close:hover { color: var(--fg); }
     .overlay-inner { width: 90%; max-width: 900px; display: flex; flex-direction: column; gap: 24px; }
-    .overlay-video iframe { width: 100%; aspect-ratio: 16/9; border: none; }
+    .overlay-video { width: min(100%, calc(68vh * (var(--ratio)))); margin: 0 auto; }
+    .overlay-video iframe { display: block; width: 100%; aspect-ratio: var(--ratio); border: none; }
     .overlay-desc {
       font-family: var(--display); font-weight: 300; font-size: 18px;
       line-height: 1.8; color: rgba(237,236,236,0.75);
@@ -525,20 +526,44 @@
       {
         title: 'Red Dreams',
         thumbnail: '_assets/reddreams.jpg',
-        youtube: 'https://www.youtube.com/embed/CcBfQrdjxkk',
+        vimeo: 'https://player.vimeo.com/video/1256272249?h=7f993a8302',
+        ratio: '16 / 9',
         description: `We created the music and sound design for "<span class="hl">Red Dreams</span>". Each tone is <span class="hl">raw</span>, <span class="hl">vague</span> and <span class="hl">enigmatic</span>. The result is an experimental soundscape, simple yet open to endless interpretation.`
       },
       {
-        title: 'BAPTISM(MUNAI)',
-        thumbnail: '_assets/bodies_MAIN_th.png',
-        youtube: 'https://www.youtube.com/embed/5SBbRPMY6a4',
-        description: `This sound track was created for the series \"<span class=\"hl\">Munai</span>\".`
+        title: 'RITUAL(MUNAI)',
+        thumbnail: '_assets/RITUAL_tb.png',
+        vimeo: 'https://player.vimeo.com/video/1256272355',
+        ratio: '1 / 0.551',
+        description: `This sound track was created for the series "<span class="hl">Munai</span>".`
       },
       {
-        title: 'BODIES(MUNAI)',
-        thumbnail: '_assets/bodies_th.png',
-        youtube: 'https://www.youtube.com/embed/vdVohdq3eKA',
-        description: `The second sound track created for the series \"<span class=\"hl\">Munai</span>\".`
+        title: 'SHADOWS(MUNAI)',
+        thumbnail: '_assets/SHADOWS_tb.png',
+        vimeo: 'https://player.vimeo.com/video/1256272412',
+        ratio: '1 / 0.551',
+        description: `This sound track was created for the series "<span class="hl">Munai</span>".`
+      },
+      {
+        title: 'RIDE(MUNAI)',
+        thumbnail: '_assets/RIDE_tb.png',
+        vimeo: 'https://player.vimeo.com/video/1256272314',
+        ratio: '1 / 0.551',
+        description: `This sound track was created for the series "<span class="hl">Munai</span>".`
+      },
+      {
+        title: 'DECAY(MUNAI)',
+        thumbnail: '_assets/DECAY_tb.png',
+        vimeo: 'https://player.vimeo.com/video/1256272251',
+        ratio: '1 / 0.551',
+        description: `This sound track was created for the series "<span class="hl">Munai</span>".`
+      },
+      {
+        title: 'FLAME(MUNAI)',
+        thumbnail: '_assets/FLAME_tb.png',
+        vimeo: 'https://player.vimeo.com/video/1256275881',
+        ratio: '16 / 9',
+        description: `This sound track was created for the series "<span class="hl">Munai</span>".`
       }
     ];
 
@@ -548,14 +573,14 @@
       card.className = 'work-card reveal';
       card.style.transitionDelay = `${i*0.08}s`;
 
-      if (work.youtube) {
+      if (work.vimeo) {
         card.innerHTML = `
           <div class="work-card-thumb" style="background-image:url('${work.thumbnail}')"></div>
           <div class="work-card-overlay">
             <div class="work-card-num">0${i+1}</div>
             <div class="work-card-title">${work.title}</div>
           </div>`;
-        card.addEventListener('click', () => openOverlay(work.youtube, work.description));
+        card.addEventListener('click', () => openOverlay(work));
       }
 
       grid.appendChild(card);
@@ -567,24 +592,26 @@
     const overlayDesc  = document.getElementById('overlayDesc');
     const overlayClose = document.getElementById('overlayClose');
 
-    function openOverlay(yt, desc) {
+    function openOverlay(work) {
       modalOpen = true;
       // Duck background video to 50% when card/modal opens
       rampGain(0.5, 0.4);
-      overlayDesc.innerHTML = `<p>${desc}</p>`;
+      overlayDesc.innerHTML = `<p>${work.description}</p>`;
+      overlayVideo.style.setProperty('--ratio', work.ratio);
       overlay.classList.add('open');
       overlayVideo.innerHTML = `
-        <div id="yt-placeholder" style="width:100%;aspect-ratio:16/9;background:#111;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+        <div id="video-placeholder" style="width:100%;aspect-ratio:var(--ratio);background:#111;display:flex;align-items:center;justify-content:center;cursor:pointer;">
           <svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72">
             <circle cx="36" cy="36" r="36" fill="rgba(0,0,0,0.55)"/>
             <polygon points="28,20 56,36 28,52" fill="rgba(255,255,255,0.85)"/>
           </svg>
         </div>`;
-      document.getElementById('yt-placeholder').addEventListener('click', () => {
-        // Mute completely once the YouTube video starts playing
+      document.getElementById('video-placeholder').addEventListener('click', () => {
+        // Mute completely once the video starts playing
         rampGain(0, 0.4);
-        overlayVideo.innerHTML = `<iframe src="${yt}?autoplay=1" frameborder="0"
-          allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture"
+        overlayVideo.innerHTML = `<iframe src="${work.vimeo}${work.vimeo.includes('?') ? '&' : '?'}autoplay=1&autopause=0" frameborder="0"
+          title="${work.title}" referrerpolicy="strict-origin-when-cross-origin"
+          allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
           allowfullscreen></iframe>`;
       }, { once: true });
     }
